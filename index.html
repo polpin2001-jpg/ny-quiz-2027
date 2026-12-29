@@ -199,7 +199,7 @@ async function requestState(payload){
  return result
 }
 function hostSound(){
- const music=new Audio('/music.m4a')
+ const music=new Audio(cloudPlayer ? 'audio/ambience.m4a' : '/music.m4a')
  music.loop=true
  music.volume=0.2
  let enabled=localStorage.quizMusic!=='off', context, previousCue=''
@@ -285,7 +285,7 @@ function hostSound(){
   previousCue=id
  }
 }
-const sound=key && !room && !cloudPlayer ? hostSound() : null
+const sound=key && !room ? hostSound() : null
 const id=localStorage.player ||= Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
 if(room) document.querySelectorAll('aside').forEach(el=>el.style.animationDelay='0s')
 for(let n=0;n<75;n++){
