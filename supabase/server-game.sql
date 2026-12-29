@@ -88,7 +88,7 @@ begin
         returning * into me;
     elsif is_host and act='remove' then
       delete from players where room=code and id::text=payload->>'target';
-    elsif is_host and act='ready' and (select count(*) from players where room=code)=4 then r.stage:=2;
+    elsif is_host and act='ready' and exists(select 1 from players where room=code) then r.stage:=2;
     end if;
   elsif r.stage=2 and is_host and act='start' then r.stage:=3;
   elsif r.stage=3 and is_host and act='begin' then

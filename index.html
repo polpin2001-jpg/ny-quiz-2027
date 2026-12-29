@@ -339,7 +339,7 @@ function render(state){
  const count=list.filter(([,p])=>p.ok).length
  return '<h2>Подключение игроков</h2><img src="'+qrPath(state.url)+'" alt="Код для входа с телефона"><button class="link" data-action="copy">Скопировать ссылку</button><div>В игре '+count+'</div>'+
  list.map(([uid,p])=>'<div>'+avatarIcon(p.avatar)+' '+escapeName(p.name)+(p.ok?' ✓':' <button data-action="accept" data-id="'+uid+'">Подтвердить</button>')+'<button data-action="remove" data-id="'+uid+'">'+(p.ok?'Убрать':'Отклонить')+'</button></div>').join('')+
- '<p><button data-action="ready" '+((cloudPlayer?count!==4:count===0)?'disabled':'')+'>Комната собрана</button></p>'
+ '<p><button data-action="ready" '+(count===0?'disabled':'')+'>Комната собрана</button></p>'
 }
 let lastPhase='', viewKey='', draftTimer
 function productReview(g){
