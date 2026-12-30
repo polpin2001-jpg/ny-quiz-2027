@@ -24,9 +24,10 @@ button{color:#fff3d4;background:#bd1826;box-shadow:inset 0 0 0 1px #ffb78d70,0 6
 button:hover{background:#db2330}
 button:disabled{opacity:.52;cursor:default}
 input{display:block;margin:14px auto;background:#fff2d6;color:#10271b}
-aside{position:fixed;inset:0 49% 0 0;background:repeating-linear-gradient(90deg,#420207,#931019 3%,#59030a 6%,#290005 8%,#810911 11%);animation:open 1.65s .22s cubic-bezier(.68,0,.25,1) forwards;pointer-events:none}
-aside:last-of-type{inset:0 0 0 49%;--move:102%}
-@keyframes open{to{transform:translateX(var(--move,-102%))}}
+aside{position:fixed;z-index:1;inset:0 50% 0 0;--move:-102%;background:repeating-linear-gradient(90deg,#420207,#931019 3%,#59030a 6%,#290005 8%,#810911 11%);pointer-events:none}
+body.opening:not(.closing):not(.revealing) aside{animation:open .8s ease-in-out both}
+aside:last-of-type{inset:0 0 0 50%;--move:102%}
+@keyframes open{from{transform:none}to{transform:translateX(var(--move,-102%))}}
 img{width:156px;background:white;border-radius:10px;display:block;margin:auto}
 div{margin:10px auto;overflow-wrap:anywhere}
 div button,.link{font-size:17px;padding:10px 16px;margin-left:8px}
@@ -194,7 +195,6 @@ async function requestState(payload){
  })
  if(result.ok && payload.action==='create'){
   history.replaceState(null,'','?host='+hostRoom)
-  localStorage.quizRecentHost=hostRoom
  }
  return result
 }
@@ -287,7 +287,13 @@ function hostSound(){
 }
 const sound=key && !room ? hostSound() : null
 const id=localStorage.player ||= Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')
-if(room) document.querySelectorAll('aside').forEach(el=>el.style.animationDelay='0s')
+// Start both panels together once the title and background are ready.
+const backdrop=new Image()
+backdrop.src='tree.png'
+function openCurtains(){
+ requestAnimationFrame(()=>document.body.classList.add('opening'))
+}
+backdrop.decode().then(openCurtains,openCurtains)
 for(let n=0;n<75;n++){
  const bulb=document.createElement('i')
  bulb.style.cssText='left:'+(54+Math.random()*45-n*.12)+'%;top:'+n*1.33+'%;animation-delay:'+Math.random()+'s'
@@ -532,12 +538,6 @@ if(room || (cloudPlayer && hostRoom)){
  startPolling()
 }else{
  panel.innerHTML='<h1>Новогодний<span>Квиз</span></h1><button data-action="create">Создать комнату</button>'
- if(cloudPlayer && localStorage.quizRecentHost){
-  const link=document.createElement('a')
-  link.href='?host='+encodeURIComponent(localStorage.quizRecentHost)
-  link.textContent='Вернуться в свою комнату'
-  panel.append(link)
- }
  panel.addEventListener('click',e=>{
   if(e.target.dataset.action==='create')startPolling()
  })

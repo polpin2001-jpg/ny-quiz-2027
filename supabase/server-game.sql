@@ -132,7 +132,7 @@ begin
             where player=selected and round_no=r.round_no and card=r.card;
         elsif act='next' then
           if r.card+1=n then r.phase:='done';
-          else r.card:=r.card+1; r.phase:='photo'; r.deadline:=t+make_interval(secs=>seconds); end if;
+          else r.card:=r.card+1; end if;
         end if;
       end if;
     end if;
@@ -144,8 +144,6 @@ begin
        and payload->>'number'=r.round_no::text then
       r.phase:='intro'; r.deadline:=t+interval '3.7 seconds';
     end if;
-    select data into c from cards where round_no=r.round_no and position=
-      case when r.round_no=1 and r.reversed then n-1-r.card else r.card end;
     if r.phase='photo' and r.paused_at is null and t>=r.deadline then
       insert into answers(player,round_no,card) select id,r.round_no,r.card from players where room=code on conflict do nothing;
       price:=round((c->>'cents')::numeric/100);
@@ -159,6 +157,18 @@ begin
         select min(a.error) into score from answers a join players p on p.id=a.player where p.room=code and a.round_no=r.round_no and a.card=r.card;
         update answers a set points=1 from players p where p.id=a.player and p.room=code and a.round_no=r.round_no and a.card=r.card and a.error=score;
       end if;
+      if r.card+1<n then
+        r.card:=r.card+1;
+        r.deadline:=t+make_interval(secs=>seconds);
+      else
+        r.card:=0;
+        r.phase:='reveal';
+        r.deadline:=t+interval '3 seconds';
+      end if;
+    end if;
+    select data into c from cards where round_no=r.round_no and position=
+      case when r.round_no=1 and r.reversed then n-1-r.card else r.card end;
+    if r.phase='reveal' and r.paused_at is null and t>=r.deadline then
       r.phase:='review';
     end if;
     select * into mine from answers where player=me.id and round_no=r.round_no and card=r.card;
