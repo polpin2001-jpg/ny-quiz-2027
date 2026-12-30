@@ -364,7 +364,7 @@ function productReview(g){
  const exact=(r.cents/100).toLocaleString('ru',{minimumFractionDigits:2})
  return `<article class="price-review"><header><img src="${photoPath(g.image)}" alt="${g.product.title}"><small>Товар ${g.card+1} из ${g.count}</small><h2>${g.product.title}</h2></header>
  <p><a href="${r.source}" target="_blank" rel="noopener">Цена магазина</a> · ${exact} ${g.currency}</p>
- ${g.number===5?'<p>«Магнит» · Краснодар, ул. Дзержинского, 42 · 29.12.2026</p>':''}
+ ${g.number===5?'<p>«Магнит» · Магнитогорск, Западное шоссе, 148 · 30.12.2026</p>':''}
  <div class="price-plot" aria-label="Ответы на числовой прямой">${lanes}</div>
  ${missed.length?'<p>Без ответа — '+missed.join(', ')+'</p>':''}
  ${key?'<button data-action="next">'+(r.last?'Показать итоги':'Следующий товар')+'</button>':''}</article>`

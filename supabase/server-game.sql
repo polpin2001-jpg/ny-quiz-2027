@@ -1,4 +1,4 @@
--- Install the server-hosted rehearsal. All game tables are private.
+-- Install the game schema. Load cards privately in Supabase. All game tables are private.
 begin;
 create schema if not exists family_quiz;
 revoke all on schema family_quiz from public, anon, authenticated;
@@ -23,18 +23,6 @@ create table if not exists answers (
   sent boolean not null default false, points numeric not null default 0, error numeric,
   correct boolean not null default false, primary key(player,round_no,card)
 );
-insert into cards values
-(1,0,'{"asset": "a", "city": "Токио", "cities": ["tokyo", "токио"], "countries": ["japan", "японии", "япония"], "country": "Япония"}'),
-(1,1,'{"asset": "b", "city": "Лондон", "cities": ["london", "лондон"], "countries": ["england", "uk", "united kingdom", "англия", "британии", "британию", "британия", "великобритания", "соединённое королевство"], "country": "Великобритания"}'),
-(2,0,'{"word": "comer", "options": ["пить", "есть", "спать", "гулять"], "solution": "есть", "example": "Quiero comer. — Я хочу есть."}'),
-(2,1,'{"word": "mesa", "options": ["стул", "дверь", "стол", "окно"], "solution": "стол", "example": "El libro está en la mesa. — Книга на столе."}'),
-(3,0,'{"asset": "eto", "title": "Чашка с блюдцем Eto", "brand": "El Corte Inglés", "detail": "Белый фарфор · 450 мл", "cents": 795, "source": "https://www.elcorteingles.es/hogar/A15250712-2401556129593-pr-taza-de-desayuno-con-plato-eto-el-corte-ingles-blanco/"}'),
-(3,1,'{"asset": "cactus", "title": "Цветущий кактус", "brand": "LEGO Botanicals", "detail": "Набор 11509 · 482 детали", "cents": 2999, "source": "https://www.elcorteingles.es/juguetes/A200264363-juego-de-construccion-cactus-en-flor-lego-botanicals-11509/"}'),
-(4,0,'{"prompt": "Жители Индонезийских островов считают, что в каждом человеке, помимо его собственной души, живут еще две: одна в правом глазу, представляющая символ Луны, а вторая в левом, символ Солнца. Эти души островитяне называют одним словом — «атма». Назовите точно людей, о чьих душах идет речь.", "answer": "Отец и мать", "accepted": ["отец и мать", "мать и отец", "отца и матери", "матери и отца", "родители", "родителей", "мама и папа", "папа и мама"]}'),
-(4,1,'{"prompt": "Героиня О. Генри, стенографистка в отеле, отличалась не только профессионализмом, но и твердым характером. О ней говорили так: «Никто лучше вас не умеет [три слова пропущено] запятые и постояльцев». Заполните пропуск.", "answer": "Поставить на место", "accepted": ["поставить на место", "ставить на место"]}'),
-(5,0,'{"asset": "biscuit", "title": "Молочное печенье «Юбилейное»", "brand": "Юбилейное", "detail": "112 г", "cents": 3599, "source": "https://magnit.ru/product/1000147822-pechene_yubileynoe_molochnoe_112g?shopCode=112934&shopType=1"}'),
-(5,1,'{"asset": "pretzel", "title": "Крендельки с морской солью Krutzel", "brand": "Krutzel", "detail": "250 г", "cents": 7499, "source": "https://magnit.ru/product/1000312602-krutzel_krendel_pk002_brettsel_s_morskoy_solyu_250g_floupak_zao_kdv_pavlovskiy_posad_12?shopCode=112934&shopType=1"}')
-on conflict(round_no,position) do update set data=excluded.data;
 create or replace function family_quiz.similar_word(a text,b text) returns boolean
 language plpgsql immutable set search_path=pg_catalog as $$
 declare i int; x text; y text;
